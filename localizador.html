@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Localizador de Produtos</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f9;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #4CAF50;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    .search-container {
+      text-align: center;
+      margin: 20px;
+    }
+    input {
+      padding: 10px;
+      width: 55%;
+      max-width: 350px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    button {
+      padding: 10px 15px;
+      font-size: 16px;
+      cursor: pointer;
+      border: none;
+      background: #4CAF50;
+      color: white;
+      border-radius: 8px;
+      margin-left: 5px;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    .clear-btn {
+      background: #f44336;
+    }
+    .clear-btn:hover {
+      background: #d32f2f;
+    }
+    .result {
+      margin: 20px;
+      font-size: 18px;
+      text-align: center;
+      color: #333;
+      font-weight: bold;
+    }
+    .result a {
+      color: #4CAF50;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .result a:hover {
+      text-decoration: underline;
+    }
+    .sections {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .section {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      padding: 15px;
+      transition: background 0.5s ease;
+    }
+    .section h2 {
+      color: #4CAF50;
+      margin-bottom: 10px;
+      font-size: 20px;
+    }
+    .section ul {
+      list-style: none;
+      padding: 0;
+    }
+    .section li {
+      padding: 5px 0;
+      font-size: 16px;
+      border-bottom: 1px solid #eee;
+    }
+    .highlight {
+      background: yellow;
+      font-weight: bold;
+    }
+    .highlight-section {
+      background: #fffa9c !important;
+      box-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
+    }
+    @media (max-width: 900px) {
+      .sections {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 600px) {
+      .sections {
+        grid-template-columns: 1fr;
+      }
+      input {
+        width: 80%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Localizador de Produtos</h1>
+  </header>
+
+  <div class="search-container">
+    <input type="text" id="searchInput" placeholder="Digite o nome da marca..." onkeyup="filterCatalog(event)">
+    <button onclick="searchProduct()">Pesquisar</button>
+    <button class="clear-btn" onclick="clearFilter()">Limpar Filtro</button>
+  </div>
+
+  <div class="result" id="result"></div>
+
+  <div class="sections" id="sections"></div>
+
+  <script>
+    const secoes = {
+      "SEÇÃO 1": ["Beira rio","Maria Isabel","Confortflex","Nadia Talita","Sua cia","Musa fashion","Flor amor","Dijean","Jamar","Off","Bottero","Squizz","Via gata","Recalce","Offline","Now life","ADDAN","Via BELLA","Beatriz"],
+      "SEÇÃO 2": ["Mariotta","Mississipi","Modare","Youth","Renata Mello","Nara Nartins","Zaxy","Sofftli","Dakota","Ramarim"],
+      "SEÇÃO 3": ["Via Scarpa","Ana Flor","Fofiori Confort","Izalu","Laura Livia","Bebecê","Via Marte","Usaflex","Wizza","Boaonda","Oneflip","Digz","Star Flex","Lorena Fernano","Raquel Dias","Petite Jolie","Via Júpiter","Hells","Vertice"],
+      "SEÇÃO 4": ["Pegada","Leve Terapia","Calprado","Kemo","Democrata","Jota Pe"],
+      "SEÇÃO 5": ["Vorax","Franshoes","Logus","Jet-Crazy","Ortotenis","Sanflex","Street","Sportfire","Onity","Poloonity","Mormaii","Ferracini","Don Diego","Bradok","Rayon","Huron","Polo Energy","Ferricelli","Levfort","Marinos","Manchester"],
+      "SEÇÃO 6": ["Molekinha","Grandene","Pink Cats","Ipanema","Klin","Host","Gibizinho","Marinos","Nara Martins","Magia de Menina","Grugui","Minipasso","Scarpinha","Olympikus"],
+      "SEÇÃO 7": ["Camin","Bloompy","Molekinho","Mini Sua Cia","Box 200","Pe com Pe","Pegada","Sofia Almeida","Stilo Rose","Petite Jolie","Streetcal","Pampili","Jet Kids","Dedinho do Pe","Fluffy"],
+      "SEÇÃO 8": ["Vissi","OrtoBaby","ADDAN","Ykes","DagRiff","Luelua","Araçababy","Nilqi","Mini Pe","Kidy"]
+    };
+
+    const sectionsDiv = document.getElementById("sections");
+    for (let secao in secoes) {
+      let div = document.createElement("div");
+      div.className = "section";
+      div.id = secao.replace(/\\s+/g, "-");
+      div.innerHTML = `<h2>${secao}</h2><ul>${secoes[secao].map(item => `<li>${item}</li>`).join("")}</ul>`;
+      sectionsDiv.appendChild(div);
+    }
+
+    const produtos = {};
+    for (let secao in secoes) {
+      secoes[secao].forEach(marca => {
+        produtos[marca.toLowerCase()] = secao;
+      });
+    }
+
+    function searchProduct() {
+      let input = document.getElementById("searchInput").value.toLowerCase().trim();
+      let resultDiv = document.getElementById("result");
+
+      document.querySelectorAll(".section").forEach(sec => sec.classList.remove("highlight-section"));
+
+      if (produtos[input]) {
+        let secao = produtos[input];
+        let sectionId = secao.replace(/\\s+/g, "-");
+
+        resultDiv.innerHTML = `✅ A marca <b>${input.toUpperCase()}</b> está localizada na <a href="#${sectionId}">${secao}</a>`;
+
+        let sectionElement = document.getElementById(sectionId);
+        if (sectionElement) {
+          sectionElement.scrollIntoView({ behavior: "smooth", block: "start" });
+          sectionElement.classList.add("highlight-section");
+          setTimeout(() => sectionElement.classList.remove("highlight-section"), 3000);
+        }
+      } else {
+        resultDiv.innerHTML = `❌ Marca não encontrada.`;
+      }
+    }
+
+    function filterCatalog(event) {
+      let input = document.getElementById("searchInput").value.toLowerCase().trim();
+      let allSections = document.querySelectorAll(".section");
+
+      allSections.forEach(section => {
+        let items = section.querySelectorAll("li");
+        let found = false;
+
+        items.forEach(li => {
+          let text = li.textContent.toLowerCase();
+          if (input === "") {
+            li.style.display = "list-item";
+            li.innerHTML = li.textContent;
+          } else if (text.includes(input)) {
+            li.style.display = "list-item";
+            li.innerHTML = li.textContent.replace(
+              new RegExp(input, "gi"),
+              match => `<span class="highlight">${match}</span>`
+            );
+            found = true;
+          } else {
+            li.style.display = "none";
+          }
+        });
+
+        section.style.display = found || input === "" ? "block" : "none";
+      });
+
+      if (event && event.key === "Enter") {
+        searchProduct();
+      }
+    }
+
+    function clearFilter() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("result").innerHTML = "";
+      filterCatalog();
+    }
+  </script>
+</body>
+</html>
